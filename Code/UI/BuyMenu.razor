@@ -1,0 +1,133 @@
+@using System;
+@using System.Linq;
+@using Sandbox;
+@using Sandbox.UI;
+@namespace BaseWars.UI
+@inherits PanelComponent
+
+@{
+	var player = BaseWarsPlayer.Local;
+	var gm = BaseWarsGameManager.Instance;
+	if ( !player.IsValid() || !player.IsBuyMenuOpen ) return;
+}
+
+<root class="bw-buymenu-overlay">
+	<div class="bw-buymenu">
+		<div class="header">
+			<div class="title">BASEWARS [RGAMING] — SHOP & FACTIONS</div>
+			<div class="cash">Cash: $@player.Money.ToString("N0")</div>
+			<div class="close-btn" onclick=@(() => player.IsBuyMenuOpen = false)>X</div>
+		</div>
+
+		<div class="tabs">
+			<div class="tab @(_tab == "Printers" ? "active" : "")" onclick=@(() => _tab = "Printers")>Printers</div>
+			<div class="tab @(_tab == "Structures" ? "active" : "")" onclick=@(() => _tab = "Structures")>Structures</div>
+			<div class="tab @(_tab == "Weapons" ? "active" : "")" onclick=@(() => _tab = "Weapons")>Weapons</div>
+			<div class="tab @(_tab == "Drugs" ? "active" : "")" onclick=@(() => _tab = "Drugs")>Drugs</div>
+			<div class="tab @(_tab == "Equipment" ? "active" : "")" onclick=@(() => _tab = "Equipment")>Gear</div>
+			<div class="tab @(_tab == "Factions" ? "active" : "")" onclick=@(() => _tab = "Factions")>Factions & Allies</div>
+		</div>
+
+		<div class="content">
+			@if ( _tab == "Factions" )
+			{
+				<div class="factions-grid">
+					<div class="faction-box">
+						<div class="section-title">Your Faction: @player.FactionName</div>
+						@if ( player.FactionId > 1 )
+						{
+							<div class="action-btn danger" onclick=@(() => gm?.RequestLeaveFaction())>Leave Faction</div>
+						}
+						<div class="section-title" style="margin-top: 16px;">Create Faction</div>
+						<TextEntry Value:bind="@_newFactionName" Placeholder="Faction Name..." />
+						<TextEntry Value:bind="@_newFactionPass" Placeholder="Password (optional)..." />
+						<div class="action-btn" onclick=@CreateFaction>Create Faction</div>
+					</div>
+
+					<div class="faction-box">
+						<div class="section-title">Active Factions</div>
+						@if ( gm.IsValid() )
+						{
+							@foreach ( var f in gm.Factions )
+							{
+								<div class="list-row">
+									<span class="dot" style="background-color: @f.Color.Hex;"></span>
+									<span class="grow">@f.Name @(f.HasPassword ? "(Locked)" : "")</span>
+									<div class="mini-btn" onclick=@(() => gm.RequestJoinFaction(f.Name, _newFactionPass))>Join</div>
+								</div>
+							}
+						}
+
+						<div class="section-title" style="margin-top: 16px;">Turret Allies</div>
+						@foreach ( var other in Scene.GetAllComponents<BaseWarsPlayer>().Where( p => p.IsValid() && p != player ) )
+						{
+							bool isAlly = player.AlliedSteamIds.Contains( other.SteamId );
+							<div class="list-row">
+								<span class="grow">@other.DisplayName</span>
+								<div class="mini-btn @(isAlly ? "ally-on" : "")" onclick=@(() => player.RequestToggleAlly(other.SteamId))>
+									@(isAlly ? "Allied" : "Add Ally")
+								</div>
+							</div>
+						}
+					</div>
+				</div>
+			}
+			else
+			{
+				var cat = Enum.Parse<ShopCategory>( _tab );
+				<div class="items-grid">
+					@foreach ( var item in ShopCatalog.GetByCategory( cat ) )
+					{
+						int owned = item.MaxLimit > 0 && gm.IsValid()
+							? gm.CountOwnedStructures( player.SteamId, item.LimitGroup )
+							: 0;
+						bool canAfford = player.CanAfford( item.Cost );
+						bool atLimit = item.MaxLimit > 0 && owned >= item.MaxLimit;
+
+						<div class="shop-card @(canAfford && !atLimit ? "" : "disabled")"
+						     onclick=@(() => gm?.RequestBuyItem(item.Id))>
+							<div class="card-top">
+								<span class="item-name">@item.Name</span>
+								<span class="item-cost">$@item.Cost.ToString("N0")</span>
+							</div>
+							<div class="item-desc">@item.Description</div>
+							@if ( item.MaxLimit > 0 )
+							{
+								<div class="item-limit">Owned: @owned / @item.MaxLimit</div>
+							}
+						</div>
+					}
+				</div>
+			}
+		</div>
+	</div>
+</root>
+
+@code {
+	private string _tab = "Printers";
+	private string _newFactionName = "";
+	private string _newFactionPass = "";
+
+	private void CreateFaction()
+	{
+		if ( string.IsNullOrWhiteSpace( _newFactionName ) ) return;
+		var color = Color.Random;
+		BaseWarsGameManager.Instance?.RequestCreateFaction( _newFactionName, color, _newFactionPass );
+		_newFactionName = "";
+	}
+
+	protected override int BuildHash()
+	{
+		var p = BaseWarsPlayer.Local;
+		var gm = BaseWarsGameManager.Instance;
+		return HashCode.Combine(
+			p?.IsBuyMenuOpen ?? false,
+			p?.Money ?? 0,
+			p?.FactionId ?? 0,
+			p?.AlliedSteamIds.Count ?? 0,
+			gm?.Factions.Count ?? 0,
+			_tab,
+			_newFactionName
+		);
+	}
+}

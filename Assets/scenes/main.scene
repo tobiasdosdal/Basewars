@@ -1,0 +1,150 @@
+{
+  "__guid": "7f3c9a12-4b5e-4e1a-8c2d-9f0a1b2c3d4e",
+  "GameObjects": [
+    {
+      "__guid": "10000000-0000-0000-0000-000000000001",
+      "Name": "BaseWars Game Manager",
+      "Enabled": true,
+      "NetworkMode": 1,
+      "Components": [
+        {
+          "__type": "BaseWars.BaseWarsGameManager",
+          "__guid": "10000000-0000-0000-0000-000000000011",
+          "Enabled": true
+        }
+      ]
+    },
+    {
+      "__guid": "10000000-0000-0000-0000-000000000002",
+      "Name": "Sun",
+      "Position": "0,0,500",
+      "Rotation": "-0.3535534,0.3535534,0.1464466,0.8535534",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.DirectionalLight",
+          "__guid": "10000000-0000-0000-0000-000000000012",
+          "Enabled": true,
+          "LightColor": "1,0.96,0.9,1",
+          "Shadows": true,
+          "SkyColor": "0.35,0.45,0.6,1"
+        }
+      ]
+    },
+    {
+      "__guid": "10000000-0000-0000-0000-000000000003",
+      "Name": "Sky",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.SkyBox2D",
+          "__guid": "10000000-0000-0000-0000-000000000013",
+          "Enabled": true
+        }
+      ]
+    },
+    {
+      "__guid": "10000000-0000-0000-0000-000000000004",
+      "Name": "Ground Arena",
+      "Position": "0,0,-16",
+      "Scale": "80,80,0.5",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "10000000-0000-0000-0000-000000000014",
+          "Enabled": true,
+          "Model": "models/dev/box.vmdl",
+          "Tint": "0.32,0.35,0.38,1"
+        },
+        {
+          "__type": "Sandbox.BoxCollider",
+          "__guid": "10000000-0000-0000-0000-000000000015",
+          "Enabled": true,
+          "Scale": "50,50,50"
+        }
+      ]
+    },
+    {
+      "__guid": "10000000-0000-0000-0000-000000000005",
+      "Name": "SpawnPoint 1",
+      "Position": "0,0,32",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.SpawnPoint",
+          "__guid": "10000000-0000-0000-0000-000000000016",
+          "Enabled": true
+        }
+      ]
+    },
+    {
+      "__guid": "10000000-0000-0000-0000-000000000006",
+      "Name": "SpawnPoint 2",
+      "Position": "400,400,32",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.SpawnPoint",
+          "__guid": "10000000-0000-0000-0000-000000000017",
+          "Enabled": true
+        }
+      ]
+    },
+    {
+      "__guid": "10000000-0000-0000-0000-000000000007",
+      "Name": "SpawnPoint 3",
+      "Position": "-400,-400,32",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.SpawnPoint",
+          "__guid": "10000000-0000-0000-0000-000000000018",
+          "Enabled": true
+        }
+      ]
+    },
+    {
+      "__guid": "10000000-0000-0000-0000-000000000008",
+      "Name": "UI Root",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.ScreenPanel",
+          "__guid": "10000000-0000-0000-0000-000000000019",
+          "Enabled": true
+        },
+        {
+          "__type": "BaseWars.UI.BaseWarsHud",
+          "__guid": "10000000-0000-0000-0000-000000000020",
+          "Enabled": true
+        },
+        {
+          "__type": "BaseWars.UI.BuyMenu",
+          "__guid": "10000000-0000-0000-0000-000000000021",
+          "Enabled": true
+        },
+        {
+          "__type": "BaseWars.UI.Scoreboard",
+          "__guid": "10000000-0000-0000-0000-000000000022",
+          "Enabled": true
+        }
+      ]
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 50,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 30,
+    "NetworkInterpolation": true,
+    "PhysicsSubSteps": 1,
+    "ThreadedAnimation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Title": "BaseWars Main"
+  },
+  "ResourceVersion": 2,
+  "Title": "BaseWars Main",
+  "Description": "Starter arena scene for BaseWars [RGaming] on s&box",
+  "__references": []
+}

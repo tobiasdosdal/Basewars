@@ -1,0 +1,146 @@
+@using System;
+@using System.Linq;
+@using Sandbox;
+@using Sandbox.UI;
+@namespace BaseWars.UI
+@inherits PanelComponent
+
+@{
+	var player = BaseWarsPlayer.Local;
+	if ( !player.IsValid() ) return;
+
+	var drugs = player.Components.Get<PlayerDrugController>();
+	var inv = player.Components.Get<PlayerWeaponInventory>();
+	var activeWep = inv?.GetActiveWeapon();
+	var activeSpec = inv?.GetActiveSpec();
+	var target = player.LookedAtStructure;
+	var gm = BaseWarsGameManager.Instance;
+}
+
+<root class="bw-hud">
+	@if ( !player.IsBuyMenuOpen && !player.IsDead )
+	{
+		<div class="crosshair">+</div>
+	}
+
+	@* Active Drugs Bar *@
+	@if ( drugs.IsValid() && drugs.ActiveDrugs.Count > 0 )
+	{
+		<div class="drugs-bar">
+			@foreach ( var kvp in drugs.ActiveDrugs )
+			{
+				if ( kvp.Value <= 0f ) continue;
+				var type = (DrugType)kvp.Key;
+				var meta = PlayerDrugController.Metadata[type];
+				<div class="drug-pill" style="border-left-color: @meta.Color.Hex;">
+					<span class="drug-symbol" style="color: @meta.Color.Hex;">@meta.Symbol</span>
+					<span class="drug-name">@meta.Name</span>
+					<span class="drug-time">@($"{kvp.Value:0}s")</span>
+				</div>
+			}
+		</div>
+	}
+
+	@* Notifications Feed *@
+	@if ( gm.IsValid() && gm.LocalNotifications.Count > 0 )
+	{
+		<div class="notifications">
+			@foreach ( var n in gm.LocalNotifications.Where( x => Time.Now - x.CreatedAt <= x.Duration ) )
+			{
+				<div class="notif notif-@n.Type.ToString().ToLower()">
+					@n.Message
+				</div>
+			}
+		</div>
+	}
+
+	@* Looked-at Structure Inspector *@
+	@if ( target.IsValid() && !player.IsBuyMenuOpen )
+	{
+		<div class="structure-inspector">
+			<div class="struct-title">@target.DisplayName</div>
+			<div class="struct-meta">Owner: @target.OwnerName | HP: @($"{target.Health:0}/{target.MaxHealth:0}")</div>
+			<div class="struct-status">@target.GetStatusText()</div>
+			<div class="struct-hints">
+				<span>[E] Interact</span>
+				@if ( target.OwnerSteamId == player.SteamId && target.CanBeUpgraded )
+				{
+					<span>[U] Upgrade ($@target.GetNextUpgradeCost().ToString("N0"))</span>
+				}
+			</div>
+		</div>
+	}
+
+	@* Bottom Left: Vitals & Economy *@
+	<div class="vitals-panel">
+		<div class="faction-row">
+			<span class="faction-dot" style="background-color: @player.FactionColor.Hex;"></span>
+			<span class="faction-name">@player.FactionName</span>
+			<span class="money-text">$@player.Money.ToString("N0")</span>
+		</div>
+
+		<div class="bar-row">
+			<span class="bar-label">HP</span>
+			<div class="bar-bg">
+				<div class="bar-fill hp" style="width: @(Math.Clamp(player.Health / MathF.Max(1f, player.MaxHealth) * 100f, 0f, 100f))%;"></div>
+			</div>
+			<span class="bar-val">@($"{player.Health:0}")</span>
+		</div>
+
+		<div class="bar-row">
+			<span class="bar-label">AR</span>
+			<div class="bar-bg">
+				<div class="bar-fill armor" style="width: @(Math.Clamp(player.Armor / MathF.Max(1f, player.MaxArmor) * 100f, 0f, 100f))%;"></div>
+			</div>
+			<span class="bar-val">@($"{player.Armor:0}")</span>
+		</div>
+
+		<div class="gear-row">
+			@if ( player.HasHelmet ) { <span class="gear-tag">HELMET</span> }
+			@if ( player.HasSnipeShield ) { <span class="gear-tag shield">SHIELD</span> }
+			@if ( player.HasToolkit ) { <span class="gear-tag">TOOLKIT</span> }
+			<span class="hint-key">[B] Buy Menu</span>
+		</div>
+	</div>
+
+	@* Bottom Right: Weapon & Ammo *@
+	@if ( activeWep.HasValue && activeSpec is not null )
+	{
+		<div class="weapon-panel">
+			<div class="weapon-name">@activeSpec.Name @(activeWep.Value.IsUpgraded ? "[UPGRADED]" : "")</div>
+			@if ( activeSpec.Kind is WeaponKind.Hitscan or WeaponKind.Explosive )
+			{
+				<div class="weapon-ammo">@activeWep.Value.Clip / @activeWep.Value.Reserve</div>
+			}
+			else
+			{
+				<div class="weapon-ammo">TOOL</div>
+			}
+		</div>
+	}
+</root>
+
+@code {
+	protected override int BuildHash()
+	{
+		var p = BaseWarsPlayer.Local;
+		if ( !p.IsValid() ) return 0;
+
+		var drugs = p.Components.Get<PlayerDrugController>();
+		var inv = p.Components.Get<PlayerWeaponInventory>();
+		var active = inv?.GetActiveWeapon();
+		var gm = BaseWarsGameManager.Instance;
+		int activeNotifs = gm.IsValid() ? gm.LocalNotifications.Count( x => Time.Now - x.CreatedAt <= x.Duration ) : 0;
+
+		return HashCode.Combine(
+			p.Money,
+			(int)p.Health,
+			(int)p.Armor,
+			p.FactionName,
+			p.IsBuyMenuOpen,
+			p.LookedAtStructure?.Health ?? 0f,
+			drugs?.ActiveDrugs.Count ?? 0,
+			HashCode.Combine( active?.WeaponId, active?.Clip, active?.Reserve, activeNotifs, (int)Time.Now )
+		);
+	}
+}

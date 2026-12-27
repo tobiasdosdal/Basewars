@@ -1,0 +1,45 @@
+@using System;
+@using System.Linq;
+@using Sandbox;
+@using Sandbox.UI;
+@namespace BaseWars.UI
+@inherits PanelComponent
+
+@if ( !Input.Down( "Score" ) ) return;
+
+<root class="bw-scoreboard-overlay">
+	<div class="bw-scoreboard">
+		<div class="sb-header">
+			<span>BASEWARS [RGAMING]</span>
+			<span>@Scene.GetAllComponents<BaseWarsPlayer>().Count() Players</span>
+		</div>
+
+		<div class="sb-row sb-cols">
+			<span class="col-name">Player</span>
+			<span class="col-faction">Faction</span>
+			<span class="col-money">Cash</span>
+			<span class="col-stat">K</span>
+			<span class="col-stat">D</span>
+		</div>
+
+		@foreach ( var p in Scene.GetAllComponents<BaseWarsPlayer>().OrderByDescending( x => x.Money ) )
+		{
+			<div class="sb-row">
+				<span class="col-name">@p.DisplayName @(p.IsAfk ? "[AFK]" : "")</span>
+				<span class="col-faction" style="color: @p.FactionColor.Hex;">@p.FactionName</span>
+				<span class="col-money">$@p.Money.ToString("N0")</span>
+				<span class="col-stat">@p.Kills</span>
+				<span class="col-stat">@p.Deaths</span>
+			</div>
+		}
+	</div>
+</root>
+
+@code {
+	protected override int BuildHash()
+	{
+		bool open = Input.Down( "Score" );
+		if ( !open ) return 0;
+		return HashCode.Combine( open, (int)(Time.Now * 2f) );
+	}
+}
